@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================
+     CSS RESET & ROOT VARIABLES
+     ============================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #08080d;
+    --bg2: #0f0f18;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --accent: #c6f135;
+    --accent-dim: rgba(198,241,53,0.12);
+    --accent-glow: rgba(198,241,53,0.25);
+    --text: #e8e8f0;
+    --text-muted: #6b6b80;
+    --text-soft: #a0a0b8;
+    --red: #ff4d6d;
+    --orange: #ff8c42;
+    --blue: #5b8dee;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    /* Subtle noise grain */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  }
+
+  /* ============================
+     SCROLLBAR
+     ============================ */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+
+  /* ============================
+     UTILITY CLASSES
+     ============================ */
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 80px 0; }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 40px;
+  }
+  .accent { color: var(--accent); }
+
+  /* Glass card */
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 28px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: var(--shadow);
+    transition: border-color var(--transition), transform var(--transition);
+  }
+  .card:hover { border-color: rgba(198,241,53,0.2); }
+
+  /* Inputs */
+  input, select, textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  input::placeholder { color: var(--text-muted); }
+  select option { background: #1a1a2a; color: var(--text); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #08080d;
+  }
+  .btn-primary:hover {
+    background: #d4f546;
+    box-shadow: 0 0 24px var(--accent-glow);
+    transform: translateY(-2px);
+  }
+  .btn-ghost {
+    background: var(--glass);
+    color: var(--text);
+    border: 1px solid var(--glass-border);
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .btn-icon {
+    padding: 8px;
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+  }
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-icon.danger:hover { border-color: var(--red); color: var(--red); }
+  .btn-sm { padding: 8px 16px; font-size: 0.85rem; }
+
+  /* ============================
+     NAVBAR
+     ============================ */
+  #navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 16px 0;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  #navbar.scrolled {
+    background: rgba(8,8,13,0.92);
+    border-bottom: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color var(--transition);
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width var(--transition);
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* Hamburger */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+    background: none;
+    border: none;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: all var(--transition);
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Mobile menu */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 70px; left: 0; right: 0;
+    background: rgba(8,8,13,0.98);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 24px;
+    z-index: 999;
+    backdrop-filter: blur(20px);
+  }
+  .mobile-menu.open { display: block; }
+  .mobile-menu a {
+    display: block;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 0.95rem;
+    transition: color var(--transition);
+  }
+  .mobile-menu a:hover { color: var(--accent); }
+  .mobile-menu a:last-child { border-bottom: none; }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+  }
+
+  /* ============================
+     HERO SECTION
+     ============================ */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  /* Decorative grid lines */
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(198,241,53,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(198,241,53,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+  }
+  /* Glow orb */
+  #hero::after {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(198,241,53,0.08) 0%, transparent 70%);
+    top: -100px; right: -200px;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 720px; }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(198,241,53,0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.5); }
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .hero-title .line2 { color: var(--accent); display: block; }
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-soft);
+    max-width: 480px;
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+  .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 64px;
+    padding-top: 40px;
+    border-top: 1px solid var(--glass-border);
+    flex-wrap: wrap;
+  }
+  .hero-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    display: block;
+  }
+  .hero-stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ============================
+     STATS SECTION
+     ============================ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .stat-card { position: relative; overflow: hidden; }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    transition: opacity var(--transition);
+  }
+  .stat-card.calories::before { background: linear-gradient(90deg, var(--orange), #ffb347); }
+  .stat-card.workouts::before { background: linear-gradient(90deg, var(--accent), #8fff50); }
+  .stat-card.water::before { background: linear-gradient(90deg, var(--blue), #7eb8ff); }
+  .stat-card.streak::before { background: linear-gradient(90deg, var(--red), #ff8fa3); }
+
+  .stat-icon {
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    display: block;
+    font-style: normal;
+  }
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .stat-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; display: block; }
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+    width: 0;
+  }
+  .stat-card.calories .progress-fill { background: linear-gradient(90deg, var(--orange), #ffb347); }
+  .stat-card.workouts .progress-fill { background: linear-gradient(90deg, var(--accent), #8fff50); }
+  .stat-card.water .progress-fill { background: linear-gradient(90deg, var(--blue), #7eb8ff); }
+  .stat-card.streak .progress-fill { background: linear-gradient(90deg, var(--red), #ff8fa3); }
+
+  .stat-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    align-items: center;
+  }
+  .stat-input-inline {
+    width: 70px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+  }
+  .btn-xs {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  /* ============================
+     BMI CALCULATOR
+     ============================ */
+  .bmi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 640px) { .bmi-grid { grid-template-columns: 1fr; } }
+
+  .bmi-form { display: flex; flex-direction: column; gap: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .unit-toggle {
+    display: flex;
+    gap: 0;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px;
+    padding: 3px;
+    width: fit-content;
+  }
+  .unit-btn {
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all var(--transition);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .unit-btn.active { background: var(--accent); color: #08080d; }
+
+  .bmi-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    text-align: center;
+    border-radius: var(--radius);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 32px;
+    transition: all var(--transition);
+  }
+  .bmi-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .bmi-category {
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+  .bmi-description { font-size: 0.85rem; color: var(--text-muted); }
+  .bmi-scale {
+    display: flex;
+    gap: 4px;
+    margin-top: 16px;
+    width: 100%;
+  }
+  .bmi-scale-item {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    opacity: 0.4;
+    transition: opacity var(--transition);
+  }
+  .bmi-scale-item.active { opacity: 1; }
+
+  /* ============================
+     WORKOUT TRACKER
+     ============================ */
+  .workout-header {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .workout-header .form-group { flex: 1; min-width: 140px; margin: 0; }
+  .workout-list { display: flex; flex-direction: column; gap: 12px; }
+  .workout-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition);
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .workout-item:hover { border-color: rgba(198,241,53,0.15); }
+  .workout-item.completed { opacity: 0.5; }
+  .workout-item.completed .workout-name { text-decoration: line-through; }
+
+  .workout-check {
+    width: 20px; height: 20px;
+    border: 2px solid var(--glass-border);
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+    background: transparent;
+  }
+  .workout-check:hover { border-color: var(--accent); }
+  .workout-item.completed .workout-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .workout-check-inner { width: 8px; height: 8px; background: #08080d; border-radius: 50%; display: none; }
+  .workout-item.completed .workout-check-inner { display: block; }
+
+  .workout-info { flex: 1; }
+  .workout-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 2px; }
+  .workout-meta { font-size: 0.8rem; color: var(--text-muted); }
+  .workout-actions { display: flex; gap: 6px; }
+
+  .workout-type-badge {
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .type-strength { background: rgba(91,141,238,0.15); color: var(--blue); }
+  .type-cardio { background: rgba(255,140,66,0.15); color: var(--orange); }
+  .type-flexibility { background: rgba(198,241,53,0.12); color: var(--accent); }
+  .type-hiit { background: rgba(255,77,109,0.15); color: var(--red); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+  }
+  .empty-state-icon { font-size: 2.5rem; margin-bottom: 12px; font-style: normal; display: block; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* Edit modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #12121c;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 32px;
+    width: 90%;
+    max-width: 480px;
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .modal-actions { display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end; }
+
+  /* ============================
+     MEAL PLANNER
+     ============================ */
+  .meal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .meal-slot {}
+  .meal-slot-title {
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .meal-slot-title span { color: var(--accent); }
+  .meal-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; min-height: 40px; }
+  .meal-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    animation: slideIn 0.2s ease;
+  }
+  .meal-item-name { flex: 1; }
+  .meal-item-cal { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .meal-add-row { display: flex; gap: 8px; }
+  .meal-add-row input { flex: 1; }
+  .meal-cal-input { width: 80px !important; flex: unset !important; }
+
+  /* ============================
+     FOOTER
+     ============================ */
+  footer {
+    border-top: 1px solid var(--glass-border);
+    padding: 40px 0;
+    margin-top: 40px;
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-text { font-size: 0.85rem; color: var(--text-muted); }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a { color: var(--text-muted); font-size: 0.85rem; text-decoration: none; transition: color var(--transition); }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ============================
+     SECTION DIVIDER
+     ============================ */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+    margin: 0;
+  }
+
+  /* ============================
+     TOAST NOTIFICATION
+     ============================ */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(198,241,53,0.1);
+    border: 1px solid rgba(198,241,53,0.3);
+    color: var(--accent);
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 9999;
+    max-width: 280px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ============================
+     RESPONSIVE TWEAKS
+     ============================ */
+  @media (max-width: 768px) {
+    .section { padding: 60px 0; }
+    .hero-stats { gap: 24px; }
+    .workout-header { flex-direction: column; }
+    .footer-inner { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== NAVBAR ====== -->
+<nav id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">FIT<span>APP</span></a>
+      <ul class="nav-links">
+        <li><a href="#stats">Stats</a></li>
+        <li><a href="#bmi">BMI</a></li>
+        <li><a href="#workouts">Workouts</a></li>
+        <li><a href="#meals">Meals</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#stats" onclick="closeMobileMenu()">Stats</a>
+  <a href="#bmi" onclick="closeMobileMenu()">BMI Calculator</a>
+  <a href="#workouts" onclick="closeMobileMenu()">Workouts</a>
+  <a href="#meals" onclick="closeMobileMenu()">Meal Planner</a>
+</div>
+
+<!-- ====== HERO ====== -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">Your personal fitness dashboard</div>
+      <h1 class="hero-title">
+        PUSH YOUR
+        <span class="line2">LIMITS</span>
+      </h1>
+      <p class="hero-subtitle">
+        Track your workouts, monitor nutrition, calculate your BMI, and build unstoppable momentum every single day.
+      </p>
+      <div class="hero-cta">
+        <a href="#workouts" class="btn btn-primary">Start Tracking</a>
+        <a href="#bmi" class="btn btn-ghost">Check BMI</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-num" id="heroWorkouts">0</span>
+          <span class="hero-stat-label">Workouts Logged</span>
+        </div>
+        <div>
+          <span class="hero-stat-num" id="heroCalories">0</span>
+          <span class="hero-stat-label">Calories Tracked</span>
+        </div>
+        <div>
+          <span class="hero-stat-num" id="heroMeals">0</span>
+          <span class="hero-stat-label">Meals Planned</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ====== STATS SECTION ====== -->
+<section class="section" id="stats">
+  <div class="container">
+    <h2 class="section-title">Your <span class="accent">Stats</span></h2>
+    <p class="section-sub">Track your daily progress and stay on top of your goals</p>
+
+    <div class="stats-grid">
+      <!-- Calories -->
+      <div class="card stat-card calories">
+        <i class="stat-icon">&#128293;</i>
+        <span class="stat-value" id="calVal">0</span>
+        <span class="stat-label">Calories Burned</span>
+        <div class="progress-bar"><div class="progress-fill" id="calBar"></div></div>
+        <div class="stat-controls">
+          <input type="number" class="stat-input-inline" id="calInput" placeholder="cal" min="0">
+          <button class="btn btn-primary btn-xs" onclick="updateStat('calories')">Add</button>
+          <button class="btn btn-ghost btn-xs" onclick="resetStat('calories')">Reset</button>
+        </div>
+      </div>
+
+      <!-- Workouts -->
+      <div class="card stat-card workouts">
+        <i class="stat-icon">&#127947;</i>
+        <span class="stat-value" id="wrkVal">0</span>
+        <span class="stat-label">Workouts Completed</span>
+        <div class="progress-bar"><div class="progress-fill" id="wrkBar"></div></div>
+        <div class="stat-controls">
+          <button class="btn btn-primary btn-xs" onclick="incrementStat('workoutsCompleted')">+1</button>
+          <button class="btn btn-ghost btn-xs" onclick="resetStat('workoutsCompleted')">Reset</button>
+        </div>
+      </div>
+
+      <!-- Water -->
+      <div class="card stat-card water">
+        <i class="stat-icon">&#128167;</i>
+        <span class="stat-value" id="waterVal">0</span>
+        <span class="stat-label">Glasses of Water</span>
+        <div class="progress-bar"><div class="progress-fill" id="waterBar"></div></div>
+        <div class="stat-controls">
+          <button class="btn btn-primary btn-xs" onclick="incrementStat('water')">+1 Glass</button>
+          <button class="btn btn-ghost btn-xs" onclick="resetStat('water')">Reset</button>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="card stat-card streak">
+        <i class="stat-icon">&#9889;</i>
+        <span class="stat-value" id="strVal">0</span>
+        <span class="stat-label">Day Streak</span>
+        <div class="progress-bar"><div class="progress-fill" id="strBar"></div></div>
+        <div class="stat-controls">
+          <button class="btn btn-primary btn-xs" onclick="incrementStat('streak')">+1 Day</button>
+          <button class="btn btn-ghost btn-xs" onclick="resetStat('streak')">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ====== BMI CALCULATOR ====== -->
+<section class="section" id="bmi">
+  <div class="container">
+    <h2 class="section-title">BMI <span class="accent">Calculator</span></h2>
+    <p class="section-sub">Calculate your Body Mass Index to understand your health range</p>
+
+    <div class="bmi-grid">
+      <!-- Form -->
+      <div class="card bmi-form">
+        <div class="unit-toggle">
+          <button class="unit-btn active" id="unitMetric" onclick="setUnit('metric')">Metric</button>
+          <button class="unit-btn" id="unitImperial" onclick="setUnit('imperial')">Imperial</button>
+        </div>
+
+        <div class="form-group">
+          <label id="heightLabel">Height (cm)</label>
+          <input type="number" id="bmiHeight" placeholder="e.g. 175" min="1">
+        </div>
+        <div class="form-group" id="heightFtGroup" style="display:none;">
+          <label>Height (ft)</label>
+          <input type="number" id="bmiHeightFt" placeholder="e.g. 5" min="1">
+        </div>
+        <div class="form-group" id="heightInGroup" style="display:none;">
+          <label>Height (in)</label>
+          <input type="number" id="bmiHeightIn" placeholder="e.g. 9" min="0" max="11">
+        </div>
+        <div class="form-group">
+          <label id="weightLabel">Weight (kg)</label>
+          <input type="number" id="bmiWeight" placeholder="e.g. 70" min="1">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="calculateBMI()">
+          Calculate BMI
+        </button>
+      </div>
+
+      <!-- Result -->
+      <div class="bmi-result" id="bmiResult">
+        <div class="bmi-number" id="bmiValue" style="color: var(--text-muted);">--</div>
+        <div class="bmi-category" id="bmiCategory" style="background: var(--glass); color: var(--text-muted);">Enter your details</div>
+        <div class="bmi-description" id="bmiDesc">Fill in your height and weight to see your BMI result.</div>
+        <div class="bmi-scale">
+          <div class="bmi-scale-item" style="background:#5b8dee;" id="scale-under"></div>
+          <div class="bmi-scale-item" style="background:#c6f135;" id="scale-normal"></div>
+          <div class="bmi-scale-item" style="background:#ff8c42;" id="scale-over"></div>
+          <div class="bmi-scale-item" style="background:#ff4d6d;" id="scale-obese"></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px;font-size:0.72rem;color:var(--text-muted);flex-wrap:wrap;justify-content:center;">
+          <span style="color:#5b8dee;">Underweight</span>
+          <span style="color:#c6f135;">Normal</span>
+          <span style="color:#ff8c42;">Overweight</span>
+          <span style="color:#ff4d6d;">Obese</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ====== WORKOUT TRACKER ====== -->
+<section class="section" id="workouts">
+  <div class="container">
+    <h2 class="section-title">Workout <span class="accent">Tracker</span></h2>
+    <p class="section-sub">Log your workouts, mark them complete, and build your streak</p>
+
+    <div class="card">
+      <!-- Add workout form -->
+      <div class="workout-header">
+        <div class="form-group" style="flex:2;">
+          <label>Exercise Name</label>
+          <input type="text" id="wrkName" placeholder="e.g. Bench Press">
+        </div>
+        <div class="form-group">
+          <label>Sets / Reps / Duration</label>
+          <input type="text" id="wrkMeta" placeholder="e.g. 3x12 or 30 min">
+        </div>
+        <div class="form-group" style="min-width:140px;">
+          <label>Type</label>
+          <select id="wrkType">
+            <option value="strength">Strength</option>
+            <option value="cardio">Cardio</option>
+            <option value="hiit">HIIT</option>
+            <option value="flexibility">Flexibility</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="align-self:flex-end;" onclick="addWorkout()">Add</button>
+      </div>
+
+      <!-- Workout list -->
+      <div class="workout-list" id="workoutList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-title">Edit <span class="accent">Workout</span></div>
+    <div class="bmi-form" style="gap:16px;">
+      <div class="form-group">
+        <label>Exercise Name</label>
+        <input type="text" id="editName" placeholder="Exercise name">
+      </div>
+      <div class="form-group">
+        <label>Sets / Reps / Duration</label>
+        <input type="text" id="editMeta" placeholder="e.g. 3x12 or 30 min">
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="editType">
+          <option value="strength">Strength</option>
+          <option value="cardio">Cardio</option>
+          <option value="hiit">HIIT</option>
+          <option value="flexibility">Flexibility</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ====== MEAL PLANNER ====== -->
+<section class="section" id="meals">
+  <div class="container">
+    <h2 class="section-title">Meal <span class="accent">Planner</span></h2>
+    <p class="section-sub">Plan your daily nutrition across all your meals</p>
+
+    <div class="meal-grid" id="mealGrid">
+      <!-- Generated by JS -->
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ====== FOOTER ====== -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">FIT<span>APP</span></div>
+      <p class="footer-text">Built to keep you moving. Every. Single. Day.</p>
+      <div class="footer-links">
+        <a href="#hero">Home</a>
+        <a href="#stats">Stats</a>
+        <a href="#workouts">Workouts</a>
+        <a href="#meals">Meals</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  /* ============================
+     UTILITY FUNCTIONS
+     ============================ */
+
+  // Show toast notification
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // Load from localStorage with fallback
+  function load(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch { return fallback; }
+  }
+
+  // Save to localStorage
+  function save(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  /* ============================
+     NAVBAR SCROLL EFFECT
+     ============================ */
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  /* ============================
+     HAMBURGER / MOBILE MENU
+     ============================ */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  function closeMobileMenu() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  /* ============================
+     STATS MODULE
+     ============================ */
+  const STAT_GOALS = { calories: 500, workoutsCompleted: 5, water: 8, streak: 30 };
+  let stats = load('fitapp_stats', { calories: 0, workoutsCompleted: 0, water: 0, streak: 0 });
+
+  function renderStats() {
+    document.getElementById('calVal').textContent = stats.calories;
+    document.getElementById('wrkVal').textContent = stats.workoutsCompleted;
+    document.getElementById('waterVal').textContent = stats.water;
+    document.getElementById('strVal').textContent = stats.streak;
+
+    setBar('calBar', stats.calories, STAT_GOALS.calories);
+    setBar('wrkBar', stats.workoutsCompleted, STAT_GOALS.workoutsCompleted);
+    setBar('waterBar', stats.water, STAT_GOALS.water);
+    setBar('strBar', stats.streak, STAT_GOALS.streak);
+
+    // Hero stats
+    document.getElementById('heroWorkouts').textContent = stats.workoutsCompleted;
+    document.getElementById('heroCalories').textContent = stats.calories;
+  }
+
+  function setBar(id, val, max) {
+    const pct = Math.min(100, (val / max) * 100);
+    document.getElementById(id).style.width = pct + '%';
+  }
+
+  function updateStat(key) {
+    const inp = document.getElementById('calInput');
+    const val = parseInt(inp.value);
+    if (!val || val < 0) { showToast('Enter a valid number'); return; }
+    stats[key] = (stats[key] || 0) + val;
+    inp.value = '';
+    save('fitapp_stats', stats);
+    renderStats();
+    showToast('Stats updated!');
+  }
+
+  function incrementStat(key) {
+    stats[key] = (stats[key] || 0) + 1;
+    save('fitapp_stats', stats);
+    renderStats();
+    showToast('Updated!');
+  }
+
+  function resetStat(key) {
+    stats[key] = 0;
+    save('fitapp_stats', stats);
+    renderStats();
+    showToast('Reset!');
+  }
+
+  /* ============================
+     BMI CALCULATOR
+     ============================ */
+  let bmiUnit = 'metric';
+
+  function setUnit(unit) {
+    bmiUnit = unit;
+    document.getElementById('unitMetric').classList.toggle('active', unit === 'metric');
+    document.getElementById('unitImperial').classList.toggle('active', unit === 'imperial');
+    document.getElementById('bmiHeight').closest('.form-group').style.display = unit === 'metric' ? '' : 'none';
+    document.getElementById('heightFtGroup').style.display = unit === 'imperial' ? '' : 'none';
+    document.getElementById('heightInGroup').style.display = unit === 'imperial' ? '' : 'none';
+    document.getElementById('heightLabel').textContent = 'Height (cm)';
+    document.getElementById('weightLabel').textContent = unit === 'metric' ? 'Weight (kg)' : 'Weight (lbs)';
+  }
+
+  function calculateBMI() {
+    let h, w;
+    if (bmiUnit === 'metric') {
+      h = parseFloat(document.getElementById('bmiHeight').value) / 100;
+      w = parseFloat(document.getElementById('bmiWeight').value);
+    } else {
+      const ft = parseFloat(document.getElementById('bmiHeightFt').value) || 0;
+      const inch = parseFloat(document.getElementById('bmiHeightIn').value) || 0;
+      h = (ft * 12 + inch) * 0.0254;
+      w = parseFloat(document.getElementById('bmiWeight').value) * 0.453592;
+    }
+
+    if (!h || !w || h <= 0 || w <= 0) { showToast('Please enter valid height and weight'); return; }
+
+    const bmi = w / (h * h);
+    const rounded = Math.round(bmi * 10) / 10;
+
+    let category, color, desc, scaleActive;
+    if (bmi < 18.5) {
+      category = 'Underweight'; color = '#5b8dee';
+      desc = 'You may need to increase your caloric intake and consult a nutritionist.';
+      scaleActive = 'scale-under';
+    } else if (bmi < 25) {
+      category = 'Normal Weight'; color = '#c6f135';
+      desc = 'You are in a healthy weight range. Keep maintaining your lifestyle!';
+      scaleActive = 'scale-normal';
+    } else if (bmi < 30) {
+      category = 'Overweight'; color = '#ff8c42';
+      desc = 'Consider increasing physical activity and adjusting your diet.';
+      scaleActive = 'scale-over';
+    } else {
+      category = 'Obese'; color = '#ff4d6d';
+      desc = 'Please consult a healthcare provider for a personalized plan.';
+      scaleActive = 'scale-obese';
+    }
+
+    document.getElementById('bmiValue').textContent = rounded;
+    document.getElementById('bmiValue').style.color = color;
+    const cat = document.getElementById('bmiCategory');
+    cat.textContent = category;
+    cat.style.background = color + '22';
+    cat.style.color = color;
+    document.getElementById('bmiDesc').textContent = desc;
+
+    // Scale highlights
+    ['scale-under','scale-normal','scale-over','scale-obese'].forEach(id => {
+      document.getElementById(id).classList.toggle('active', id === scaleActive);
+    });
+  }
+
+  /* ============================
+     WORKOUT TRACKER (CRUD)
+     ============================ */
+  let workouts = load('fitapp_workouts', []);
+  let editId = null;
+
+  function addWorkout() {
+    const name = document.getElementById('wrkName').value.trim();
+    const meta = document.getElementById('wrkMeta').value.trim();
+    const type = document.getElementById('wrkType').value;
+    if (!name) { showToast('Please enter an exercise name'); return; }
+
+    const workout = {
+      id: Date.now(),
+      name,
+      meta: meta || '',
+      type,
+      completed: false,
+      date: new Date().toLocaleDateString()
+    };
+    workouts.unshift(workout);
+    save('fitapp_workouts', workouts);
+    document.getElementById('wrkName').value = '';
+    document.getElementById('wrkMeta').value = '';
+    renderWorkouts();
+    updateHeroStats();
+    showToast('Workout added!');
+  }
+
+  function toggleWorkout(id) {
+    const w = workouts.find(x => x.id === id);
+    if (w) {
+      w.completed = !w.completed;
+      save('fitapp_workouts', workouts);
+      renderWorkouts();
+    }
+  }
+
+  function deleteWorkout(id) {
+    workouts = workouts.filter(x => x.id !== id);
+    save('fitapp_workouts', workouts);
+    renderWorkouts();
+    updateHeroStats();
+    showToast('Workout deleted');
+  }
+
+  function openEdit(id) {
+    const w = workouts.find(x => x.id === id);
+    if (!w) return;
+    editId = id;
+    document.getElementById('editName').value = w.name;
+    document.getElementById('editMeta').value = w.meta;
+    document.getElementById('editType').value = w.type;
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function saveEdit() {
+    const w = workouts.find(x => x.id === editId);
+    if (!w) return;
+    w.name = document.getElementById('editName').value.trim() || w.name;
+    w.meta = document.getElementById('editMeta').value.trim();
+    w.type = document.getElementById('editType').value;
+    save('fitapp_workouts', workouts);
+    closeModal();
+    renderWorkouts();
+    showToast('Workout updated!');
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+    editId = null;
+  }
+
+  // Close modal on overlay click
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function renderWorkouts() {
+    const list = document.getElementById('workoutList');
+    if (!workouts.length) {
+      list.innerHTML = `<div class="empty-state">
+        <i class="empty-state-icon">&#127947;</i>
+        <p>No workouts yet. Add your first exercise above!</p>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = workouts.map(w => `
+      <div class="workout-item ${w.completed ? 'completed' : ''}" id="workout-${w.id}">
+        <button class="workout-check" onclick="toggleWorkout(${w.id})" title="Mark complete">
+          <span class="workout-check-inner"></span>
+        </button>
+        <div class="workout-info">
+          <div class="workout-name">${escHtml(w.name)}</div>
+          <div class="workout-meta">${w.meta ? escHtml(w.meta) + ' &bull; ' : ''}${w.date}</div>
+        </div>
+        <span class="workout-type-badge type-${w.type}">${w.type}</span>
+        <div class="workout-actions">
+          <button class="btn-icon" onclick="openEdit(${w.id})" title="Edit">&#9998;</button>
+          <button class="btn-icon danger" onclick="deleteWorkout(${w.id})" title="Delete">&#10005;</button>
+        </div>
+      </div>
+    `).join('');
+
+    // Update stats card
+    const completed = workouts.filter(x => x.completed).length;
+    stats.workoutsCompleted = completed;
+    save('fitapp_stats', stats);
+    renderStats();
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ============================
+     MEAL PLANNER
+     ============================ */
+  const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+  let meals = load('fitapp_meals', { Breakfast: [], Lunch: [], Dinner: [], Snacks: [] });
+
+  function addMeal(slot) {
+    const nameEl = document.getElementById(`meal-name-${slot}`);
+    const calEl = document.getElementById(`meal-cal-${slot}`);
+    const name = nameEl.value.trim();
+    const cal = parseInt(calEl.value) || 0;
+    if (!name) { showToast('Enter a meal name'); return; }
+    meals[slot].push({ id: Date.now(), name, cal });
+    nameEl.value = ''; calEl.value = '';
+    save('fitapp_meals', meals);
+    renderMeals();
+    updateHeroStats();
+    showToast('Meal added!');
+  }
+
+  function removeMeal(slot, id) {
+    meals[slot] = meals[slot].filter(m => m.id !== id);
+    save('fitapp_meals', meals);
+    renderMeals();
+    updateHeroStats();
+  }
+
+  function renderMeals() {
+    const grid = document.getElementById('mealGrid');
+    const icons = { Breakfast: '☀', Lunch: '&#9728;', Dinner: '&#127769;', Snacks: '&#127807;' };
+    grid.innerHTML = MEAL_SLOTS.map(slot => {
+      const slotMeals = meals[slot] || [];
+      const totalCal = slotMeals.reduce((s,m) => s + (m.cal || 0), 0);
+      return `<div class="card meal-slot">
+        <div class="meal-slot-title">
+          ${slot} ${totalCal ? `<span>${totalCal} kcal</span>` : ''}
+        </div>
+        <div class="meal-items" id="meal-list-${slot}">
+          ${slotMeals.length ? slotMeals.map(m => `
+            <div class="meal-item">
+              <span class="meal-item-name">${escHtml(m.name)}</span>
+              ${m.cal ? `<span class="meal-item-cal">${m.cal} kcal</span>` : ''}
+              <button class="btn-icon danger" style="min-width:28px;height:28px;font-size:0.75rem;" onclick="removeMeal('${slot}', ${m.id})">&#10005;</button>
+            </div>
+          `).join('') : '<div style="color:var(--text-muted);font-size:0.85rem;padding:8px 0;">No items yet</div>'}
+        </div>
+        <div class="meal-add-row">
+          <input type="text" id="meal-name-${slot}" placeholder="Add item..." onkeydown="if(event.key==='Enter')addMeal('${slot}')">
+          <input type="number" id="meal-cal-${slot}" placeholder="kcal" class="meal-cal-input" min="0">
+          <button class="btn btn-primary btn-sm" onclick="addMeal('${slot}')">Add</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ============================
+     HERO STATS UPDATE
+     ============================ */
+  function updateHeroStats() {
+    document.getElementById('heroWorkouts').textContent = workouts.length;
+    const totalMeals = MEAL_SLOTS.reduce((s, slot) => s + (meals[slot] || []).length, 0);
+    document.getElementById('heroMeals').textContent = totalMeals;
+    const totalCal = MEAL_SLOTS.reduce((s, slot) => s + (meals[slot] || []).reduce((a,m) => a + (m.cal||0), 0), 0);
+    document.getElementById('heroCalories').textContent = totalCal || stats.calories;
+  }
+
+  /* ============================
+     ANIMATE PROGRESS BARS ON SCROLL
+     ============================ */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        renderStats();
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const statsSection = document.getElementById('stats');
+  if (statsSection) observer.observe(statsSection);
+
+  /* ============================
+     INIT
+     ============================ */
+  renderStats();
+  renderWorkouts();
+  renderMeals();
+  updateHeroStats();
+</script>
+</body>
+</html>
